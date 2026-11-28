@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>V.E.L.L.A.</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #161618;
+    color: #f4f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+
+  .page-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+  }
+
+  header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 36px;
+  }
+
+  .sound-btn {
+    background: rgba(18, 18, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f4f4f6;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sound-btn:hover {
+    border-color: rgba(125, 211, 252, 0.7);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+  }
+
+  .sound-btn:active {
+    transform: scale(0.97);
+  }
+
+  .sound-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6b7280;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .sound-btn.active .sound-dot {
+    background: #38bdf8;
+    box-shadow: 0 0 10px #38bdf8;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 28px 0 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-title {
+    font-size: clamp(3rem, 9vw, 5.6rem);
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    margin-right: -0.16em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    background: linear-gradient(
+      115deg,
+      #ffffff 0%,
+      #a1a1aa 22%,
+      #18181b 45%,
+      #ffffff 68%,
+      #71717a 88%,
+      #ffffff 100%
+    );
+    background-size: 260% 260%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmerMono 7s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.42)) drop-shadow(0 0 42px rgba(14, 165, 233, 0.22));
+  }
+
+  @keyframes shimmerMono {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .acronym-box {
+    margin-top: 32px;
+    width: 100%;
+    max-width: 680px;
+    background: rgba(14, 14, 18, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 20px 22px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .acronym-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #d4d4d8;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn.active {
+    background: rgba(255, 255, 255, 0.92);
+    color: #09090b;
+    border-color: #ffffff;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
+  }
+
+  .acronym-content {
+    display: none;
+    text-align: center;
+  }
+
+  .acronym-content.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .acronym-lang {
+    display: inline-block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #7dd3fc;
+    margin-bottom: 6px;
+  }
+
+  .acronym-phrase {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+
+  .acronym-trans {
+    font-size: 0.95rem;
+    color: #d4d4d8;
+    margin-bottom: 8px;
+  }
+
+  .acronym-desc {
+    font-size: 0.88rem;
+    color: #a1a1aa;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  section {
+    margin-top: 52px;
+  }
+
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 24px;
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px;
+    width: 100%;
+  }
+
+  .card {
+    background: rgba(14, 14, 18, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 22px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    transition: border-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: rgba(125, 211, 252, 0.42);
+    transform: translateY(-2px);
+  }
+
+  .card.full-span {
+    grid-column: 1 / -1;
+  }
+
+  .card h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .card p {
+    font-size: 0.93rem;
+    color: #d4d4d8;
+    margin-bottom: 10px;
+  }
+
+  .card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .highlight {
+    color: #7dd3fc;
+    font-weight: 600;
+  }
+
+  .archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  details.archive-item {
+    background: rgba(14, 14, 18, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 16px 20px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease;
+  }
+
+  details.archive-item[open] {
+    border-color: rgba(125, 211, 252, 0.45);
+  }
+
+  details.archive-item summary {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  details.archive-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.archive-item summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: #7dd3fc;
+    transition: transform 0.2s ease;
+  }
+
+  details.archive-item[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .archive-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.92rem;
+    color: #d4d4d8;
+  }
+
+  footer {
+    margin-top: 64px;
+    text-align: center;
+  }
+
+  .follow-box {
+    background: rgba(14, 14, 18, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .follow-box p {
+    font-size: 0.94rem;
+    color: #e4e4e7;
+  }
+
+  .copyright {
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.74rem;
+    color: #9ca3af;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<video id="bg-audio-source" src="theme_f.mp4" loop playsinline preload="auto" style="display:none;"></video>
+
+<div class="page-wrapper">
+  <header>
+    <button id="soundToggle" class="sound-btn" type="button">
+      <span class="sound-dot"></span>
+      <span id="soundLabel">Звук: Выкл</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" style="margin-top:0;">
+      <h1 class="logo-title">V.E.L.L.A.</h1>
+
+      <div class="acronym-box">
+        <div class="acronym-tabs">
+          <button class="tab-btn active" type="button" data-target="tab-paradise">Главный Рай</button>
+          <button class="tab-btn" type="button" data-target="tab-abyss">Бездна</button>
+        </div>
+
+        <div id="tab-paradise" class="acronym-content active">
+          <div class="acronym-lang">Расшифровка на латинском языке</div>
+          <div class="acronym-phrase">Veritas Ex Lux, Lex Abyssus</div>
+          <div class="acronym-trans">«Истина из Света, Закон Бездны»</div>
+          <div class="acronym-desc">Так название мироздания трактуют в Главном Раю, утверждая абсолютное превосходство Света и суровый порядок над всеми низшими мирами.</div>
+        </div>
+
+        <div id="tab-abyss" class="acronym-content">
+          <div class="acronym-lang">Расшифровка на английском языке</div>
+          <div class="acronym-phrase">Void, Essence, Light, Law, Avoid</div>
+          <div class="acronym-trans">«Пустота, Сущность, Свет, Закон, Избегание»</div>
+          <div class="acronym-desc">Так аббревиатуру читают в Бездне, противопоставляя жёсткому диктату Света искусство уклонения от навязанной судьбы и стратегический обход правил системы.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Главные персонажи</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <h3>Фрикер</h3>
+          <p>Носитель первородной <span class="highlight">Частицы Тьмы</span> и единственный представитель высших сил, физически бывавший в Измерении X. Прошедший через страдания рабства в Главном Раю и нашедший общий язык с расой Теней в Бездне.</p>
+          <p>Его главное оружие — холодный стратегический ум, просчитывающий события на пятнадцать шагов вперёд, и спокойная, пугающая улыбка, скрывающая истинные мотивы.</p>
+        </article>
+
+        <article class="card">
+          <h3>Вельфрен</h3>
+          <p>Носитель первородной <span class="highlight">Частицы Света</span> и верховный архитектор Главного Рая. Убеждён, что мироздание должно подчиняться стерильному, безоговорочному порядку без малейших отклонений.</p>
+          <p>Создатель автономной системы контроля душ Рая и Ада, готовый пойти на любые крайние меры ради удержания абсолютной власти Света.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Устройство мироздания</h2>
+      <div class="cards-grid">
+        <article class="card full-span">
+          <h3>Судьба и геоид V.E.L.L.A.</h3>
+          <p>Для правителей всех измерений Судьба существует лишь на уровне древних легенд. Согласно этим преданиям, сама <span class="highlight">V.E.L.L.A.</span> сокрыта внутри гигантского чёрно-белого переливающегося геоида Судьбы.</p>
+          <p>Вокруг геоида непрерывно вращаются тела каждого живого и неживого существа из всех измерений, а за ними кружат <span class="highlight">Кусок Тьмы</span> и <span class="highlight">Кусок Света</span>, направляя всю свою энергию прямо в центр геоида и порождая его вечное чёрно-белое переливание.</p>
+        </article>
+
+        <article class="card">
+          <h3>Кубы Измерений (КИ)</h3>
+          <p>За пределами привычной вселенной простирается мультивселенная, а за ней — Измерение. Сочетание ровно <span class="highlight">9 измерений</span> (8 по краям и 1 в центре) образует единый светящийся голубым <span class="highlight">Куб Измерений</span>.</p>
+          <p>Внутри этих кубов протекает жизнь смертных миров, изолированных от прямого вмешательства высших сущностей.</p>
+        </article>
+
+        <article class="card">
+          <h3>Главный Рай и Бездна</h3>
+          <p>Два фундаментальных полюса мироздания, существующие вне обычных Кубов Измерений. Ослепительный Главный Рай диктует жёсткие законы Света, тогда как Бездна служит пристанищем для древней расы Теней и тех, кто отверг порядок Рая.</p>
+        </article>
+
+        <article class="card">
+          <h3>Измерение D (Deadlock)</h3>
+          <p>Боги назвали это изолированное пространство <span class="highlight">Deadlock</span> («Тупик» / «Замкнутый контур»), сократив в речи до Измерения D. Оно служит абсолютной <span class="highlight">точкой невозврата для богов и высших богов</span>.</p>
+          <p>Существа уровнем ниже Бога сюда не попадают — после гибели их души просто перерождаются в другом измерении.</p>
+        </article>
+
+        <article class="card">
+          <h3>Измерение X (Неизвестный сектор)</h3>
+          <p>Наш с вами реальный, земной мир. Для большинства обитателей Рая и Бездны он не стоит на балансе и считается закрытым <span class="highlight">Неизвестным сектором</span> — единственной высшей сущностью, бывавшей здесь, является Фрикер.</p>
+        </article>
+
+        <article class="card full-span">
+          <h3>Ультрафиолетовый Сбой</h3>
+          <p>Критическая аномалия в архитектуре Главного Рая, возникающая при переполнении системы грешными душами. Идеальное небо начинает искажаться и трещать, обнажая уязвимость порядка, который считался вечным.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Секретный архив законов</h2>
+      <div class="archive-list">
+        <details class="archive-item">
+          <summary>Анатомия Души и «эффект яйца»</summary>
+          <div class="archive-body">
+            Душа каждого существа защищена многослойной оболочкой. При гибели в обычных условиях оболочка сохраняет ядро для перерождения в другом измерении, однако в Точке Невозврата (Измерении D) для богов срабатывает «эффект яйца» — структура разрушается без возможности восстановления.
+          </div>
+        </details>
+
+        <details class="archive-item">
+          <summary>Закон рукости и направление вращения</summary>
+          <div class="archive-body">
+            Фундаментальная физика Ультравселенной привязана к ведущей руке существа: энергетические потоки левшей и правшей вращаются в противоположные стороны, а редкие амбидекстры способны удерживать равновесие обоих векторов одновременно.
+          </div>
+        </details>
+
+        <details class="archive-item">
+          <summary>Частицы внутри титанов и Куски вокруг Судьбы</summary>
+          <div class="archive-body">
+            Первородная сила разделена на два уровня: внутри Фрикера и Вельфрена заключены единичные Частица Тьмы и Частица Света, определяющие их природу, тогда как макроскопические Кусок Тьмы и Кусок Света вращаются вокруг геоида Судьбы и питают его энергией.
+          </div>
+        </details>
+
+        <details class="archive-item">
+          <summary>Автономный вирус Рая и Ада</summary>
+          <div class="archive-body">
+            Система распределения душ, созданная Вельфреном, функционирует как автономный программный алгоритм, способный подавлять волю и переписывать цикл перерождения, пока не сталкивается с критической аномалией.
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="follow-box">
+      <p>Если вам интересен сюжет и устройство вселенной V.E.L.L.A. — следите за развитием проекта и ждите новых новостей о следующих главах и историях персонажей.</p>
+    </div>
+    <div class="copyright">
+      © 2026 Вселенная V.E.L.L.A. Все права защищены.<br>
+      Сюжет, концепция мироздания, персонажи и названия являются объектами авторского права. Копирование и распространение материалов без согласия автора запрещено.
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Защита от выделения, контекстного меню и горячих клавиш копирования
+  document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+  document.addEventListener('selectstart', function(e) { e.preventDefault(); });
+  document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && ['c', 'C', 'a', 'A', 's', 'S', 'u', 'U', 'p', 'P', 'x', 'X'].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
+
+  // Переключатель расшифровок V.E.L.L.A.
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.acronym-content');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+
+  // Управление фоновой дорожкой theme_f.mp4
+  const soundBtn = document.getElementById('soundToggle');
+  const soundLabel = document.getElementById('soundLabel');
+  const mediaEl = document.getElementById('bg-audio-source');
+  let isPlaying = false;
+
+  soundBtn.addEventListener('click', async () => {
+    if (!isPlaying) {
+      try {
+        mediaEl.volume = 1.0;
+        await mediaEl.play();
+        isPlaying = true;
+        soundBtn.classList.add('active');
+        soundLabel.textContent = 'Звук: Вкл';
+      } catch (err) {
+        soundLabel.textContent = 'Файл theme_f.mp4 не найден';
+        setTimeout(() => {
+          if (!isPlaying) soundLabel.textContent = 'Звук: Выкл';
+        }, 2500);
+      }
+    } else {
+      mediaEl.pause();
+      isPlaying = false;
+      soundBtn.classList.remove('active');
+      soundLabel.textContent = 'Звук: Выкл';
+    }
+  });
+
+  // Лёгкий canvas-буфер 128x72 для контрастных чёрно-белых переливающихся пятен
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 128;
+  const H = 72;
+  canvas.width = W;
+  canvas.height = H;
+
+  const blobs = [
+    { x: 0.25, y: 0.30, vx: 0.0018, vy: 0.0013, r: 0.46, color: 'rgba(255, 255, 255, 0.62)' },
+    { x: 0.78, y: 0.25, vx: -0.0015, vy: 0.0017, r: 0.50, color: 'rgba(0, 0, 0, 0.94)' },
+    { x: 0.72, y: 0.75, vx: -0.0019, vy: -0.0014, r: 0.48, color: 'rgba(255, 255, 255, 0.58)' },
+    { x: 0.22, y: 0.78, vx: 0.0016, vy: -0.0018, r: 0.52, color: 'rgba(0, 0, 0, 0.94)' },
+    { x: 0.50, y: 0.18, vx: 0.0012, vy: 0.0019, r: 0.42, color: 'rgba(255, 255, 255, 0.52)' },
+    { x: 0.48, y: 0.82, vx: -0.0014, vy: -0.0015, r: 0.45, color: 'rgba(0, 0, 0, 0.92)' },
+    { x: 0.15, y: 0.52, vx: 0.0020, vy: -0.0011, r: 0.44, color: 'rgba(255, 255, 255, 0.54)' },
+    { x: 0.85, y: 0.50, vx: -0.0017, vy: 0.0012, r: 0.48, color: 'rgba(0, 0, 0, 0.92)' }
+  ];
+
+  let phase = 0;
+  function renderBg() {
+    phase += 0.015;
+    ctx.fillStyle = '#202024';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < blobs.length; i++) {
+      const b = blobs[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.x < 0.05 || b.x > 0.95) b.vx *= -1;
+      if (b.y < 0.05 || b.y > 0.95) b.vy *= -1;
+
+      const cx = b.x * W;
+      const cy = b.y * H;
+      const radius = (b.r + Math.sin(phase + i) * 0.05) * Math.max(W, H);
+
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      grad.addColorStop(0, b.color);
+      grad.addColorStop(1, 'rgba(32, 32, 36, 0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(renderBg);
+  }
+  renderBg();
+</script>
+</body>
+</html>
