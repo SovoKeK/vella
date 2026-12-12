@@ -500,6 +500,11 @@
     <div class="follow-box">
       <p>Если вам интересен сюжет и устройство вселенной V.E.L.L.A. — следите за развитием проекта и ждите новых новостей о следующих главах и историях персонажей.</p>
     </div>
+   <style>
+@keyframes vellaFlow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.tg-vella { display:inline-block; padding:12px 26px; border-radius:6px; border:1px solid #888; color:#fff; text-decoration:none; letter-spacing:1px; background:linear-gradient(120deg, #0a0a0a, #3a3a3a, #0a0a0a); background-size:200% 200%; animation:vellaFlow 4s ease infinite; }
+</style>
+<p style="text-align:center; margin:25px 0;"><a href="https://t.me/VELLAuniverse" target="_blank" class="tg-vella">Telegram-канал V.E.L.L.A. ➔</a></p>
     <div class="copyright">
       © 2026 Вселенная V.E.L.L.A. Все права защищены.<br>
       Сюжет, концепция мироздания, персонажи и названия являются объектами авторского права. Копирование и распространение материалов без согласия автора запрещено.
@@ -508,7 +513,7 @@
 </div>
 
 <script>
-  // Защита от выделения, контекстного меню и горячих клавиш копирования
+ 
   document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
   document.addEventListener('selectstart', function(e) { e.preventDefault(); });
   document.addEventListener('dragstart', function(e) { e.preventDefault(); });
@@ -517,8 +522,6 @@
       e.preventDefault();
     }
   });
-
-  // Переключатель расшифровок V.E.L.L.A.
   const tabBtns = document.querySelectorAll('.tab-btn');
   const tabContents = document.querySelectorAll('.acronym-content');
   tabBtns.forEach(btn => {
@@ -528,9 +531,8 @@
       btn.classList.add('active');
       document.getElementById(btn.dataset.target).classList.add('active');
     });
-  });
-
-  // Управление фоновой дорожкой theme_f.mp4
+  }):
+ 
   const soundBtn = document.getElementById('soundToggle');
   const soundLabel = document.getElementById('soundLabel');
   const mediaEl = document.getElementById('bg-audio-source');
@@ -558,7 +560,6 @@
     }
   });
 
-  // Лёгкий canvas-буфер 128x72 для контрастных чёрно-белых переливающихся пятен
   const canvas = document.getElementById('bg-canvas');
   const ctx = canvas.getContext('2d');
   const W = 128;
